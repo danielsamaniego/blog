@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "astro": "7.5.0"
+  },
+  "name": "bitdemon",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

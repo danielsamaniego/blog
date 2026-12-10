@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { post, resource } from '../data/site';
+---
+
+<Layout>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">Código en<br /><em>práctica.</em></h1>
+      <p>Notas de desarrollo y recursos para construir en la web.</p>
+      <div class="actions">
+        <a class="button button-primary" href="/blog/">Leer el blog <span aria-hidden="true">↗</span></a>
+        <a class="button button-outline" href="/descargas/">Ver descargas</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-cross top-left">+</div><div class="art-cross top-right">+</div>
+      <img src="/bitdemon.png" alt="" width="224" height="224" fetchpriority="high" />
+      <div class="art-cross bottom-left">+</div><div class="art-cross bottom-right">+</div>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="latest-title">
+    <div class="section-heading">
+      <h2 id="latest-title">Última publicación</h2>
+      <a href="/blog/">Todo el blog <span aria-hidden="true">↗</span></a>
+    </div>
+    <a class="entry" href={post.href}>
+      <div><h3>{post.title}</h3><p>{post.description}</p></div>
+      <span class="entry-arrow" aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <section class="home-section" aria-labelledby="downloads-title">
+    <div class="section-heading">
+      <h2 id="downloads-title">Descargas</h2>
+      <a href="/descargas/">Ver archivos <span aria-hidden="true">↗</span></a>
+    </div>
+    <a class="entry" href={resource.href} download>
+      <div><h3>{resource.title}</h3><p>{resource.description}</p></div>
+      <span class="entry-arrow" aria-hidden="true">↓</span>
+    </a>
+  </section>
+</Layout>
