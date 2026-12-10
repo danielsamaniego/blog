@@ -13,4 +13,10 @@ Los archivos `.astro` admiten HTML, CSS y JavaScript. Para crear un artículo, a
 
 Para ofrecer un archivo público, añádelo a `public/descargas/` y enlázalo desde `/descargas/` o desde un artículo. La plantilla inicial también está disponible sin comprimir en `recursos/plantilla-html-css/`.
 
-Para desplegar, sube el contenido de `dist/`, incluido `.htaccess`, a la raíz web de Bitdemon en Namecheap. Desde cPanel puedes comprobar esa ruta en **Domains → bitdemon.dev → Manage**.
+## Despliegue
+
+Los cambios en `main` se publican desde GitHub Actions. En la pestaña **Actions**, el flujo **Publicar Bitdemon** también se puede ejecutar manualmente desde `main`.
+
+El flujo compila con Astro y copia el contenido de `dist/` por FTPS. Usa el secreto `BITDEMON_FTPS_PASSWORD` para el usuario `bitdemon-deploy@bitdemon.dev`, restringido a `bitdemon-astro/site` en cPanel. Comprueba el dominio antes de subir archivos y verifica el commit publicado por HTTPS. Conserva los archivos de versiones previas que no se sobrescriben, como recursos con nombres versionados.
+
+Para un despliegue manual, sube el contenido de `dist/`, incluido `.htaccess`, a esa misma carpeta. La ruta se puede comprobar en **Domains → bitdemon.dev → Manage**.
