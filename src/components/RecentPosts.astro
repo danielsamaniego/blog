@@ -1,6 +1,7 @@
 ---
 import { getPosts } from '../data/site';
 import { paths, text, type Locale } from '../data/i18n';
+import PostDate from './PostDate.astro';
 
 interface Props {
   preview?: boolean;
@@ -10,10 +11,10 @@ interface Props {
 const { preview = false, locale = 'es' } = Astro.props;
 const copy = text[locale];
 const recent = getPosts(locale).slice(0, 5);
-const entries = preview ? [
+const entries = preview && recent.length < 2 ? [
   ...recent,
-  { title: 'Qué mirar cuando un pago falla', description: 'Un ejemplo de cómo se vería una entrada técnica sobre pagos.', href: null },
-  { title: 'Lo que me gusta de construir en Go', description: 'Un ejemplo de cómo se vería una nota sobre lenguajes.', href: null },
+  { title: 'Qué mirar cuando un pago falla', description: 'Un ejemplo de cómo se vería una entrada técnica sobre pagos.', href: null, publishedAt: null },
+  { title: 'Lo que me gusta de construir en Go', description: 'Un ejemplo de cómo se vería una nota sobre lenguajes.', href: null, publishedAt: null },
 ] : recent;
 const hasMultiple = entries.length > 1;
 ---
@@ -37,13 +38,16 @@ const hasMultiple = entries.length > 1;
           <Monitor class="entry-monitor" href={post.href ?? undefined}>
             <div class="monitor-frame">
               <div class="monitor-screen">
-                <div class="monitor-toolbar" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="monitor-toolbar">
+                  <span class="monitor-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+                  {post.publishedAt && <PostDate date={post.publishedAt} locale={locale} />}
+                  {post.href && <span class="monitor-open" aria-hidden="true">↗</span>}
+                </div>
                 <div class="monitor-copy">
                   {!post.href && <span class="monitor-sample">Ejemplo</span>}
                   <h3><span class="monitor-prompt" aria-hidden="true">&gt; </span>{post.title}</h3>
                   <p>{post.description}</p>
                 </div>
-                {post.href && <span class="monitor-open" aria-hidden="true">↗</span>}
               </div>
               <div class="monitor-bezel" aria-hidden="true"></div>
             </div>

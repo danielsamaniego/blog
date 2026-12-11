@@ -9,6 +9,10 @@ SERVER = 'ftp://server135.web-hosting.com:21/'
 USER = 'bitdemon-deploy@bitdemon.dev'
 DIST = Path('dist')
 CANONICAL = b'<link rel="canonical" href="https://bitdemon.dev/"'
+RETIRED_ARTICLES = (
+    'blog/publicar-un-sitio-estatico',
+    'en/blog/publishing-a-static-site',
+)
 
 
 def transfer(credential, remote_path, *arguments, capture=False):
@@ -47,7 +51,8 @@ def deploy():
     files = [path for path in paths if path.is_file() and path not in (home, release)]
     # Los recursos nuevos deben existir antes de que una página los referencie.
     files.sort(key=lambda path: path.suffix == '.html')
-    for path in [*files, home, release]:
+
+    def upload(path):
         remote = path.relative_to(DIST)
         temporary = remote.with_name(f'.{remote.name}.deploy.tmp')
         transfer(
@@ -56,6 +61,21 @@ def deploy():
             '--quote', f'-RNFR {temporary.name}', '--quote', f'-RNTO {remote.name}',
         )
         print(f'Publicado {remote}', flush=True)
+
+    for path in files:
+        upload(path)
+
+    for article in RETIRED_ARTICLES:
+        # El prefijo * permite repetir la publicación cuando la ruta ya no existe.
+        # RMD solo retira el directorio si está vacío.
+        transfer(
+            credential, 'index.html', '--head', '--output', os.devnull,
+            '--quote', f'*DELE {article}/index.html',
+            '--quote', f'*RMD {article}',
+        )
+
+    upload(home)
+    upload(release)
 
 
 if __name__ == '__main__':

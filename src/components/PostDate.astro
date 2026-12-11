@@ -1,0 +1,16 @@
+---
+import type { Locale } from '../data/i18n';
+
+interface Props {
+  date: string;
+  locale: Locale;
+}
+
+const { date, locale } = Astro.props;
+const label = new Intl.DateTimeFormat(locale === 'es' ? 'es-EC' : 'en-US', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+}).format(new Date(date));
+---
+
+<time class="post-date" datetime={date}>{label}</time>

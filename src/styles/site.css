@@ -60,6 +60,8 @@ a.entry:hover { border-color: #748568; }
 .entry h2, .entry h3 { font-size: clamp(1.16rem, 2.7vw, 1.5rem); letter-spacing: -.025em; line-height: 1.2; }
 .entry p { color: var(--muted); margin-top: 8px; line-height: 1.58; }
 .entry-arrow { color: var(--accent); font: 1.3rem var(--mono); }
+.post-date { color: var(--muted); font: .79rem/1.35 var(--mono); white-space: nowrap; }
+.entry .post-date { display: block; margin-bottom: 7px; }
 
 
 .page-heading { padding-block: clamp(55px, 8vw, 112px) 33px; }
@@ -68,11 +70,14 @@ a.entry:hover { border-color: #748568; }
 .download-card { margin-bottom: 36px; flex-wrap: wrap; }
 .article { max-width: 775px; }
 .article .page-heading h1 { font-size: clamp(2.6rem, 6.3vw, 5.1rem); }
+.article .post-date { display: block; margin-top: 13px; }
 .back-link { display: inline-flex; gap: 8px; margin-bottom: 24px; }
 .prose { color: #d0d7cb; font-size: 1.075rem; line-height: 1.75; padding-bottom: 55px; }
 .prose h2 { color: var(--ink); font-size: 1.55rem; letter-spacing: -.04em; margin: 28px 0 7px; }
 .prose p + p, .prose .button { margin-top: 17px; }
 .prose code { font: .89em var(--mono); color: var(--accent); overflow-wrap: anywhere; }
+.prose a:not(.button) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose li + li { margin-top: 10px; }
 
 .site-footer { border-top: 1px solid var(--line); margin-top: 45px; }
 .footer-content { display: flex; justify-content: space-between; align-items: center; gap: 15px; min-height: 80px; color: var(--muted); font: .78rem var(--mono); }

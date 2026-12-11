@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { text, type Locale } from '../data/i18n';
 import { getPosts } from '../data/site';
+import PostDate from './PostDate.astro';
 
 interface Props {
   locale: Locale;
@@ -18,7 +19,11 @@ const copy = text[locale];
   </header>
   {getPosts(locale).map((post) => (
     <a class="entry" href={post.href}>
-      <div><h2>{post.title}</h2><p>{post.description}</p></div>
+      <div>
+        <PostDate date={post.publishedAt} locale={locale} />
+        <h2>{post.title}</h2>
+        <p>{post.description}</p>
+      </div>
       <span class="entry-arrow" aria-hidden="true">↗</span>
     </a>
   ))}

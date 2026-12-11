@@ -2,28 +2,40 @@ import { paths, type Locale } from './i18n';
 
 export const siteName = 'bitdemondev';
 
-export const post = {
-  title: 'Cómo publicar un sitio estático con Astro',
-  description: 'Del proyecto local al hosting compartido, con rutas limpias y archivos descargables.',
-  href: paths.es.article,
-  publishedAt: '2026-12-10',
-};
+const articles = {
+  dashingScreen: {
+    publishedAt: '2026-12-10',
+    es: {
+      title: 'Pantalla negra en mi Jetour Dashing',
+      description: 'La pantalla quedó en negro y parecía un problema de software. El caso se resolvió.',
+    },
+    en: {
+      title: 'Black screen on my Jetour Dashing',
+      description: 'The screen went black and it looked like a software issue. The problem has been resolved.',
+    },
+  },
+  dashingApps: {
+    publishedAt: '2026-12-10',
+    es: {
+      title: 'Cómo instalar apps en la radio del Jetour Dashing',
+      description: 'Cómo revisar si tu radio admite apps y usar las del teléfono con CarPlay o Android Auto.',
+    },
+    en: {
+      title: 'How to install apps on the Jetour Dashing head unit',
+      description: 'How to check whether your head unit supports apps and use phone apps with CarPlay or Android Auto.',
+    },
+  },
+} as const;
 
-const englishPost = {
-  title: 'How to publish a static site with Astro',
-  description: 'Go from a local project to shared hosting with clean URLs and downloadable files.',
-  href: paths.en.article,
-  publishedAt: post.publishedAt,
-};
+export type Article = keyof typeof articles;
 
-export const localizedArticle = { es: post, en: englishPost };
-const localizedPosts = { es: [post], en: [englishPost] };
-
-export function getPosts(locale: Locale) {
-  return [...localizedPosts[locale]].sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
+export function getPost(locale: Locale, article: Article) {
+  const record = articles[article];
+  return { ...record[locale], href: paths[locale][article], publishedAt: record.publishedAt };
 }
 
-export const templateFiles = {
-  es: '/descargas/plantilla-html-css.zip',
-  en: '/en/downloads/html-css-starter.zip',
-};
+export function getPosts(locale: Locale) {
+  return (Object.keys(articles) as Article[])
+    .map((article) => getPost(locale, article))
+    .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
+}

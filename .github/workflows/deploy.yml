@@ -41,9 +41,18 @@ jobs:
           release_url="https://bitdemon.dev/bitdemon-release.txt?commit=$GITHUB_SHA"
           for attempt in 1 2 3 4 5; do
             if deployed=$(curl --fail --silent --show-error --max-time 15 "$release_url") && [[ "$deployed" == "$GITHUB_SHA" ]]; then
-              exit 0
+              break
+            fi
+            if [[ "$attempt" == 5 ]]; then
+              echo 'La versión publicada no coincide con el commit.' >&2
+              exit 1
             fi
             sleep 3
           done
-          echo 'La versión publicada no coincide con el commit.' >&2
-          exit 1
+          for route in blog/publicar-un-sitio-estatico en/blog/publishing-a-static-site; do
+            status=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "https://bitdemon.dev/$route/?commit=$GITHUB_SHA")
+            if [[ "$status" != 404 ]]; then
+              echo "La ruta retirada /$route/ respondió con HTTP $status." >&2
+              exit 1
+            fi
+          done
