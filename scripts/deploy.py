@@ -20,7 +20,9 @@ def transfer(credential, remote_path, *arguments, capture=False):
         [
             'curl', '--disable', '--config', '-', '--ssl-reqd',
             '--fail', '--silent', '--show-error', '--connect-timeout', '15',
-            '--max-time', '90', '--retry', '2', '--ftp-method', 'singlecwd',
+            '--max-time', '90', '--retry', '2',
+            # Las subidas pueden crear cada directorio padre al recorrer la ruta.
+            '--ftp-method', 'multicwd',
             *arguments, SERVER + quote(remote_path, safe='/'),
         ],
         input=credential,
