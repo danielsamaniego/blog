@@ -1,0 +1,14 @@
+---
+import StaticArticle from '../../../components/StaticArticle.astro';
+---
+
+<StaticArticle locale="en">
+  <p>With Astro, you can write pages in HTML, CSS, and JavaScript and share components across them. When you build the site, Astro generates the files your server sends to visitors.</p>
+  <h2>1. Set up the routes</h2>
+  <p><code>src/pages/index.astro</code> becomes the homepage. To give a blog its own route, create <code>src/pages/blog/index.astro</code>. Shared components like the navigation menu can live in a layout.</p>
+  <h2>2. Build and test</h2>
+  <p>Run <code>npm run build</code> and then <code>npm run preview</code> to check the result locally. Test the navigation and open a page by entering its URL directly as well as by following a link from the homepage.</p>
+  <h2>3. Upload the build</h2>
+  <p>Copy the contents of <code>dist/</code> to the domain’s document root, with <code>index.html</code> at the top level. To offer a ZIP or PDF, place it in a folder under <code>public/</code> before you build and link to it from a page.</p>
+  <p>Download the starter template below and open it in your browser to explore how a page is put together.</p>
+</StaticArticle>

@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { about } from '../data/about';
+import { paths, text, type Locale } from '../data/i18n';
+import { siteName } from '../data/site';
+import '../styles/about.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = text[locale];
+const profile = about[locale];
+---
+
+<Layout locale={locale} page="about" title={copy.about} description={profile.description}>
+  <article class="about-page" aria-labelledby="about-heading">
+    <header class="page-heading about-heading">
+      <p class="about-signature">{siteName}</p>
+      <h1 id="about-heading">{copy.about}<span>.</span></h1>
+      <p>{profile.intro}</p>
+    </header>
+
+    <div class="about-body">
+      <nav class="about-index" aria-label={profile.index}>
+        <p>{profile.index}</p>
+        <ul>
+          {profile.sections.map((section) => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="about-sections">
+        {profile.sections.map((section) => (
+          <section id={section.id} tabindex="-1" class="about-section" aria-labelledby={`${section.id}-title`}>
+            <h2 id={`${section.id}-title`}>{section.title}</h2>
+            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </section>
+        ))}
+        <a class="button button-primary" href={paths[locale].blog}>{copy.readBlog} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </article>
+</Layout>

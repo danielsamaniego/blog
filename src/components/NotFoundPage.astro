@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { paths, text, type Locale } from '../data/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = text[locale];
+---
+
+<Layout locale={locale} page="notFound" title={copy.notFound} description={copy.notFoundDescription}>
+  <header class="page-heading">
+    <h1>{copy.notFound}<span>.</span></h1>
+    <p>{copy.notFoundDescription}</p>
+  </header>
+  <a class="button button-primary" href={paths[locale].home}>{copy.goHome} <span aria-hidden="true">↗</span></a>
+</Layout>

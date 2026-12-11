@@ -1,0 +1,86 @@
+---
+import { getPosts } from '../data/site';
+import { paths, text, type Locale } from '../data/i18n';
+
+interface Props {
+  preview?: boolean;
+  locale?: Locale;
+}
+
+const { preview = false, locale = 'es' } = Astro.props;
+const copy = text[locale];
+const recent = getPosts(locale).slice(0, 5);
+const entries = preview ? [
+  ...recent,
+  { title: 'Qué mirar cuando un pago falla', description: 'Un ejemplo de cómo se vería una entrada técnica sobre pagos.', href: null },
+  { title: 'Lo que me gusta de construir en Go', description: 'Un ejemplo de cómo se vería una nota sobre lenguajes.', href: null },
+] : recent;
+const hasMultiple = entries.length > 1;
+---
+
+<section id="entradas" class="home-section recent-posts" aria-labelledby="latest-title">
+  <div class="section-heading">
+    <h2 id="latest-title">{copy.recent}</h2>
+    <div class="recent-actions">
+      <a href={paths[locale].blog}>{copy.allPosts} <span aria-hidden="true">↗</span></a>
+      {hasMultiple && <div class="carousel-controls" data-recent-controls hidden>
+        <button type="button" aria-label={copy.previousEntry} aria-controls="recent-posts">←</button>
+        <button type="button" aria-label={copy.nextEntry} aria-controls="recent-posts">→</button>
+      </div>}
+    </div>
+  </div>
+  <ul id="recent-posts" class:list={['recent-track', { 'recent-track-single': !hasMultiple }]} tabindex={hasMultiple ? 0 : undefined} aria-label={hasMultiple ? copy.carouselLabel : undefined}>
+    {entries.map((post) => {
+      const Monitor = post.href ? 'a' : 'div';
+      return (
+        <li>
+          <Monitor class="entry-monitor" href={post.href ?? undefined}>
+            <div class="monitor-frame">
+              <div class="monitor-screen">
+                <div class="monitor-toolbar" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="monitor-copy">
+                  {!post.href && <span class="monitor-sample">Ejemplo</span>}
+                  <h3><span class="monitor-prompt" aria-hidden="true">&gt; </span>{post.title}</h3>
+                  <p>{post.description}</p>
+                </div>
+                {post.href && <span class="monitor-open" aria-hidden="true">↗</span>}
+              </div>
+              <div class="monitor-bezel" aria-hidden="true"></div>
+            </div>
+            <div class="monitor-stand" aria-hidden="true"></div>
+          </Monitor>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<script>
+  const track = document.querySelector('#recent-posts');
+  const controls = document.querySelector<HTMLElement>('[data-recent-controls]');
+  const previous = controls?.querySelector('button:first-child');
+  const next = controls?.querySelector('button:last-child');
+
+  if (track && controls && previous && next) {
+    const updateControls = () => {
+      controls.hidden = track.scrollWidth <= track.clientWidth + 1;
+      previous.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+    };
+
+    const move = (direction: number) => {
+      const firstCard = track.firstElementChild;
+      if (!firstCard) return;
+      const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+      const step = firstCard.getBoundingClientRect().width + gap;
+      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      track.scrollBy({ left: direction * step, behavior });
+    };
+
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    track.addEventListener('scroll', updateControls, { passive: true });
+    window.addEventListener('resize', updateControls);
+    updateControls();
+  }
+</script>

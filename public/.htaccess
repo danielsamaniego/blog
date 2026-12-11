@@ -1,1 +1,3 @@
 ErrorDocument 404 /404.html
+RedirectMatch 301 "^/descargas(/index\.html|/)?$" https://bitdemon.dev/sobre-mi/
+RedirectMatch 301 "^/en/downloads(/index\.html|/)?$" https://bitdemon.dev/en/about/

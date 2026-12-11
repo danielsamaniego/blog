@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { paths, text, type Locale } from '../data/i18n';
+import { localizedArticle, templateFiles } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const post = localizedArticle[locale];
+const copy = text[locale];
+---
+
+<Layout locale={locale} page="article" title={post.title} description={post.description}>
+  <article class="article">
+    <header class="page-heading">
+      <a class="back-link" href={paths[locale].blog}><span aria-hidden="true">←</span> {copy.backBlog}</a>
+      <h1>{post.title}</h1>
+      <p>{post.description}</p>
+    </header>
+    <div class="prose">
+      <slot />
+      <a class="button button-primary" href={templateFiles[locale]} download>{copy.downloadTemplate} <span aria-hidden="true">↓</span></a>
+    </div>
+  </article>
+</Layout>

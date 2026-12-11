@@ -1,15 +1,5 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import { post } from '../../data/site';
+import BlogPage from '../../components/BlogPage.astro';
 ---
 
-<Layout title="Blog" description="Artículos sobre desarrollo y publicación web.">
-  <header class="page-heading">
-    <h1>Blog<span>.</span></h1>
-    <p>Notas sobre desarrollo y publicación web.</p>
-  </header>
-  <a class="entry" href={post.href}>
-    <div><h2>{post.title}</h2><p>{post.description}</p></div>
-    <span class="entry-arrow" aria-hidden="true">↗</span>
-  </a>
-</Layout>
+<BlogPage locale="es" />

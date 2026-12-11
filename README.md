@@ -9,9 +9,11 @@ npm run build
 npm run preview
 ```
 
-Los archivos `.astro` admiten HTML, CSS y JavaScript. Para crear un artículo, añade una página en `src/pages/blog/` y un enlace en `src/pages/blog/index.astro`. Si quieres mostrarlo en la portada, actualiza también `src/data/site.ts`.
+Los archivos `.astro` admiten HTML, CSS y JavaScript. Para publicar un artículo, añade sus páginas en `src/pages/blog/` y `src/pages/en/blog/`, sus rutas equivalentes en `src/data/i18n.ts`, y sus datos en `src/data/site.ts`. La portada y el blog leen ese listado.
 
-Para ofrecer un archivo público, añádelo a `public/descargas/` y enlázalo desde `/descargas/` o desde un artículo. La plantilla inicial también está disponible sin comprimir en `recursos/plantilla-html-css/`.
+El español usa las rutas raíz y el inglés vive bajo `/en/`. Los textos compartidos y las rutas equivalentes están en `src/data/i18n.ts`. Los títulos y resúmenes de los artículos se organizan por idioma en `src/data/site.ts`.
+
+Para ofrecer un archivo público, añádelo a `public/` y enlázalo desde el artículo que lo utiliza. La plantilla inicial también está disponible sin comprimir en `recursos/plantilla-html-css/`.
 
 ## Despliegue
 

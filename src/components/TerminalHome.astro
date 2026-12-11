@@ -1,0 +1,43 @@
+---
+import RecentPosts from './RecentPosts.astro';
+import { englishHomeCopy, homeConcepts, type HomeConcept } from '../data/home';
+import { paths, text, type Locale } from '../data/i18n';
+import { siteName } from '../data/site';
+import '../styles/home.css';
+
+interface Props {
+  concept?: HomeConcept;
+  preview?: boolean;
+  locale?: Locale;
+}
+
+const { concept = 'equilibrio', preview = false, locale = 'es' } = Astro.props;
+const copy = text[locale];
+const idea = locale === 'en' ? englishHomeCopy[concept] : homeConcepts[concept];
+const showEmblem = concept === 'equilibrio' || concept === 'crt';
+const blogHref = concept === 'articulos' ? '#entradas' : paths[locale].blog;
+---
+
+<div class="terminal-home" data-home={concept}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      {concept !== 'personal' && <p class="hero-byline">{siteName}</p>}
+      <h1 id="hero-title">{idea.title}<br /><em>{idea.accent}</em></h1>
+      <p>{idea.description}</p>
+      <div class="actions">
+        <a class="button button-primary" href={blogHref}>{copy.readBlog} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    {showEmblem && <div class="hero-art" aria-hidden="true">
+      <div class="art-cross top-left">+</div><div class="art-cross top-right">+</div>
+      <img src="/bitdemon.png" alt="" width="224" height="224" fetchpriority="high" />
+      <div class="art-cross bottom-left">+</div><div class="art-cross bottom-right">+</div>
+    </div>}
+    {concept === 'pagos' && <dl class="tech-panel">
+      <div><dt>Backend</dt><dd>APIs y servicios</dd></div>
+      <div><dt>Pagos</dt><dd>Integraciones y cobros</dd></div>
+    </dl>}
+  </section>
+
+  <RecentPosts preview={preview} locale={locale} />
+</div>

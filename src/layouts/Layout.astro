@@ -1,44 +1,54 @@
 ---
 import '../styles/site.css';
+import { languageNames, locales, paths, text, type Locale, type Page } from '../data/i18n';
+import { siteName } from '../data/site';
 
 interface Props {
   title?: string;
   description?: string;
+  locale?: Locale;
+  page?: Page;
 }
 
-const {
-  title,
-  description = 'Notas de desarrollo y recursos para construir en la web.',
-} = Astro.props;
-const pageTitle = title ? `${title} · Bitdemon` : 'Bitdemon · Código en práctica';
+const { title, description, locale = 'es', page } = Astro.props;
+const copy = text[locale];
+const links = paths[locale];
+const otherLocale = locale === 'es' ? 'en' : 'es';
+const pageTitle = title ? `${title} · ${siteName}` : `${siteName} · ${copy.homeTitle}`;
 const navigation = [
-  { label: 'Inicio', href: '/' },
-  { label: 'Blog', href: '/blog/' },
-  { label: 'Descargas', href: '/descargas/' },
+  { label: copy.home, href: links.home },
+  { label: copy.blog, href: links.blog },
+  { label: copy.about, href: links.about },
 ];
-const active = (href: string) => href === '/'
+const active = (href: string) => href === links.home
   ? Astro.url.pathname === href
   : Astro.url.pathname.startsWith(href);
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
+    <meta name="description" content={description ?? copy.siteDescription} />
     <meta name="theme-color" content="#111411" />
     <title>{pageTitle}</title>
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={new URL(page ? links[page] : Astro.url.pathname, Astro.site)} />
+    {page === 'notFound' && <meta name="robots" content="noindex" />}
+    {page && page !== 'notFound' && <>
+      {locales.map((lang) => <link rel="alternate" hreflang={lang} href={new URL(paths[lang][page], Astro.site)} />)}
+      <link rel="alternate" hreflang="x-default" href={new URL(paths.es[page], Astro.site)} />
+    </>}
     <link rel="icon" href="/favicon.png" type="image/png" />
   </head>
   <body>
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <a class="skip-link" href="#contenido">{copy.skipLink}</a>
     <header class="site-header">
       <div class="shell header-content">
-        <a class="brand" href="/" aria-label="Bitdemon, inicio"><img src="/favicon.png" alt="" width="26" height="26" />bitdemon<span>.dev</span></a>
-        <nav aria-label="Navegación principal">
+        <a class="brand" href={links.home} aria-label={`${siteName}, ${copy.home.toLowerCase()}`}><slot name="brand"><img src="/favicon.png" alt="" width="26" height="26" />{siteName}</slot></a>
+        <nav aria-label={copy.navigation}>
           {navigation.map(({ label, href }) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
+          {page && <a class="language-switch" href={paths[otherLocale][page]} lang={otherLocale} hreflang={otherLocale} aria-label={languageNames[otherLocale]}>{otherLocale.toUpperCase()}</a>}
         </nav>
       </div>
     </header>
@@ -47,8 +57,8 @@ const active = (href: string) => href === '/'
     </main>
     <footer class="site-footer">
       <div class="shell footer-content">
-        <a href="/" class="footer-brand">bitdemon.dev</a>
-        <a href="#contenido">Volver arriba <span aria-hidden="true">↑</span></a>
+        <a href={links.home} class="footer-brand">{siteName}</a>
+        <a href="#contenido">{copy.backTop} <span aria-hidden="true">↑</span></a>
       </div>
     </footer>
   </body>

@@ -1,11 +1,29 @@
+import { paths, type Locale } from './i18n';
+
+export const siteName = 'bitdemondev';
+
 export const post = {
   title: 'Cómo publicar un sitio estático con Astro',
   description: 'Del proyecto local al hosting compartido, con rutas limpias y archivos descargables.',
-  href: '/blog/publicar-un-sitio-estatico/',
+  href: paths.es.article,
+  publishedAt: '2026-12-10',
 };
 
-export const resource = {
-  title: 'Plantilla HTML y CSS',
-  description: 'Una página adaptable con HTML semántico y una hoja de estilos lista para editar.',
-  href: '/descargas/plantilla-html-css.zip',
+const englishPost = {
+  title: 'How to publish a static site with Astro',
+  description: 'Go from a local project to shared hosting with clean URLs and downloadable files.',
+  href: paths.en.article,
+  publishedAt: post.publishedAt,
+};
+
+export const localizedArticle = { es: post, en: englishPost };
+const localizedPosts = { es: [post], en: [englishPost] };
+
+export function getPosts(locale: Locale) {
+  return [...localizedPosts[locale]].sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
+}
+
+export const templateFiles = {
+  es: '/descargas/plantilla-html-css.zip',
+  en: '/en/downloads/html-css-starter.zip',
 };

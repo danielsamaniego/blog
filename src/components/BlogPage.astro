@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { text, type Locale } from '../data/i18n';
+import { getPosts } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = text[locale];
+---
+
+<Layout locale={locale} page="blog" title={copy.blog} description={copy.blogDescription}>
+  <header class="page-heading">
+    <h1>{copy.blog}<span>.</span></h1>
+    <p>{copy.blogDescription}</p>
+  </header>
+  {getPosts(locale).map((post) => (
+    <a class="entry" href={post.href}>
+      <div><h2>{post.title}</h2><p>{post.description}</p></div>
+      <span class="entry-arrow" aria-hidden="true">↗</span>
+    </a>
+  ))}
+</Layout>
