@@ -1,0 +1,39 @@
+---
+import StaticArticle from '../../components/StaticArticle.astro';
+---
+
+<StaticArticle locale="es" article="dashingAdb">
+  <p><strong>ADB es una herramienta que permite a la computadora comunicarse por USB con Android en la radio del carro.</strong> En mi Dashing MT II 2024, con <strong>Android 9</strong>, esta conexión sirve para monitorear los mensajes del sistema en tiempo real, revisar la versión de Android y acceder a los archivos que Android permite leer. También ayuda a diagnosticar fallas, recuperar el acceso a la unidad e instalar aplicaciones compatibles. <a href="https://developer.android.com/tools/adb">Guía de ADB de Android</a>.</p>
+
+  <p>Si puedes usar la pantalla, empieza por el marcador de <strong>Teléfono</strong>. Si no puedes abrirlo, la alternativa que me funcionó fue un <strong>adaptador USB a TTL de tipo FTDI</strong>. Las dos opciones terminan con la misma comprobación en la PC.</p>
+
+  <h2>Antes de empezar</h2>
+  <p>Descarga las <a href="https://developer.android.com/tools/releases/platform-tools">Platform Tools de Android</a> para Windows y descomprime el ZIP. Dentro encontrarás la carpeta <code>platform-tools</code>, que contiene <code>adb.exe</code>. Ten listo un cable USB de datos. En mi Dashing, el puerto que usé está <strong>debajo del apoyabrazos central, junto al USB de la cámara</strong>. Busca el <strong>USB de datos (Multimedia)</strong>. La ubicación puede variar según la versión. <a href="https://chats.chinamobil.ru/files/jetour-dashing/applicationpdf/PIB_EL_2023_005_%D0%A1%D0%B0%D0%BC%D0%BE%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5_%D0%B2%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5_%D1%80%D0%B5%D1%86%D0%B8%D1%80%D0%BA%D1%83%D0%BB%D1%8F%D1%86%D0%B8%D0%B8.pdf#page=4">Ubicación de los puertos en el boletín de Jetour</a>.</p>
+
+  <h2>Opción 1. Activar Device desde el marcador</h2>
+  <ol>
+    <li>Con el carro estacionado y la pantalla encendida, abre <strong>Teléfono</strong> en la pantalla del Jetour y entra al teclado numérico.</li>
+    <li>Escribe <code>*#20201030#*</code>, incluidos ambos asteriscos y numerales. Se abre el <strong>menú de fábrica</strong> de la radio.</li>
+    <li>Toca <strong>USB → Device → OK</strong> y vuelve a la pantalla principal. Así la PC puede reconocer la radio como dispositivo USB. <a href="https://t.me/livehacks_jetour_dashing/18">Guía de LiveHacks Jetour Dashing</a>.</li>
+    <li>Conecta la PC al <strong>USB de datos</strong> del carro y sigue con la comprobación de ADB.</li>
+  </ol>
+  <p>Si el código no abre el menú, Jetour también documenta <code>*#20220730#*</code>. Para volver a usar una memoria USB, desconecta la PC y elige <strong>USB → Host → OK</strong> en el mismo menú. <a href="https://chats.chinamobil.ru/files/jetour-dashing/applicationpdf/PIB_EL_2023_005_%D0%A1%D0%B0%D0%BC%D0%BE%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5_%D0%B2%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5_%D1%80%D0%B5%D1%86%D0%B8%D1%80%D0%BA%D1%83%D0%BB%D1%8F%D1%86%D0%B8%D0%B8.pdf#page=2">Boletín de Jetour, páginas 2 y 3</a>.</p>
+
+  <h2>Opción 2. Usar un adaptador USB a TTL</h2>
+  <p>Un USB a TTL es una plaquita o cable que normalmente convierte señales USB en señales para una placa electrónica. Aquí usé solo el conector USB del adaptador y dejé libres sus pines. En mi prueba, el adaptador <strong>FTDI USB-C del tipo FT232RL</strong> permitió que apareciera el Jetour. Con el <strong>CP2102</strong> la PC reconocía el adaptador, pero el carro seguía sin aparecer. <a href="https://ftdichip.com/products/ft232rl/">Ficha del FT232RL</a>.</p>
+  <ol>
+    <li>Deja desconectado el cable que va de la PC al carro. En mi adaptador puse el selector en <strong>5 V</strong>. Ese fue el ajuste de mi prueba. Consulta la ficha de tu módulo para identificar qué regula su selector.</li>
+    <li>Conecta el FTDI por USB al <strong>puerto de datos bajo el apoyabrazos</strong>. Los pines TTL quedan libres.</li>
+    <li>Espera unos segundos y retira el FTDI.</li>
+    <li>Conecta el cable de la PC a <strong>ese mismo puerto de datos</strong> y comprueba la conexión.</li>
+  </ol>
+
+  <h2>Comprueba que ADB ya se conectó</h2>
+  <p>Abre PowerShell en la carpeta <code>platform-tools</code> y ejecuta:</p>
+  <pre><code>.\adb.exe devices -l</code></pre>
+  <ul>
+    <li><code>device</code> junto a la radio. La conexión ADB ya está lista. En mi unidad el modelo que reporta Android es <code>X50</code>.</li>
+    <li><code>unauthorized</code>. La radio aparece, pero queda pendiente autorizar esta PC. Si aparece el aviso de depuración USB en la pantalla, acepta la conexión de tu equipo y repite el comando.</li>
+    <li>Lista vacía. Revisa el cable de datos, el puerto y el modo USB. Si Windows muestra la radio pero ADB sigue vacío, comprueba si tu versión tiene habilitada la depuración USB. <a href="https://developer.android.com/tools/adb#Enabling">Depuración USB y autorización de ADB</a>.</li>
+  </ul>
+</StaticArticle>

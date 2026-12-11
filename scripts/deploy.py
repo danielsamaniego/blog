@@ -12,6 +12,8 @@ CANONICAL = b'<link rel="canonical" href="https://bitdemon.dev/"'
 RETIRED_ARTICLES = (
     'blog/publicar-un-sitio-estatico',
     'en/blog/publishing-a-static-site',
+    'blog/instalar-apps-jetour-dashing',
+    'en/blog/install-apps-jetour-dashing',
 )
 
 

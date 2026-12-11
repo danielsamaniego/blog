@@ -1,0 +1,39 @@
+---
+import StaticArticle from '../../../components/StaticArticle.astro';
+---
+
+<StaticArticle locale="en" article="dashingAdb">
+  <p><strong>ADB lets a computer communicate over USB with Android on the car’s head unit.</strong> On my 2024 Dashing MT II, running <strong>Android 9</strong>, this connection lets me monitor system messages in real time, check the Android version, and access files that Android allows me to read. It can also help diagnose problems, regain access to the head unit, and install compatible apps. <a href="https://developer.android.com/tools/adb">Android’s ADB guide</a>.</p>
+
+  <p>If you can use the screen, start with the <strong>Phone</strong> dialer. If you cannot open it, the alternative that worked on my unit was an <strong>FTDI USB-to-TTL adapter</strong>. Both methods end with the same ADB check on your PC.</p>
+
+  <h2>Before you start</h2>
+  <p>Download <a href="https://developer.android.com/tools/releases/platform-tools">Android Platform Tools</a> for Windows and extract the ZIP. The <code>platform-tools</code> folder contains <code>adb.exe</code>. Have a USB data cable ready. On my Dashing, the port I used is <strong>under the center armrest, next to the camera USB port</strong>. Look for the <strong>Multimedia USB data port</strong>. Its location can vary by trim. <a href="https://chats.chinamobil.ru/files/jetour-dashing/applicationpdf/PIB_EL_2023_005_%D0%A1%D0%B0%D0%BC%D0%BE%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5_%D0%B2%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5_%D1%80%D0%B5%D1%86%D0%B8%D1%80%D0%BA%D1%83%D0%BB%D1%8F%D1%86%D0%B8%D0%B8.pdf#page=4">Port locations in Jetour’s bulletin</a>.</p>
+
+  <h2>Option 1. Enable Device from the dialer</h2>
+  <ol>
+    <li>With the car parked and the screen on, open <strong>Phone</strong> on the head unit and bring up the numeric keypad.</li>
+    <li>Enter <code>*#20201030#*</code>, including the asterisks and hash signs. This opens the head unit’s <strong>factory menu</strong>.</li>
+    <li>Tap <strong>USB → Device → OK</strong> and return to the home screen. The PC can now recognize the head unit as a USB device. <a href="https://t.me/livehacks_jetour_dashing/18">LiveHacks Jetour Dashing guide</a>.</li>
+    <li>Connect the PC to the car’s <strong>USB data port</strong> and run the ADB check below.</li>
+  </ol>
+  <p>If the code does not open the menu, Jetour also documents <code>*#20220730#*</code>. To use a USB flash drive again, unplug the PC and select <strong>USB → Host → OK</strong> in the same menu. <a href="https://chats.chinamobil.ru/files/jetour-dashing/applicationpdf/PIB_EL_2023_005_%D0%A1%D0%B0%D0%BC%D0%BE%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5_%D0%B2%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5_%D1%80%D0%B5%D1%86%D0%B8%D1%80%D0%BA%D1%83%D0%BB%D1%8F%D1%86%D0%B8%D0%B8.pdf#page=2">Jetour bulletin, pages 2 and 3</a>.</p>
+
+  <h2>Option 2. Use a USB-to-TTL adapter</h2>
+  <p>A USB-to-TTL adapter is a small board or cable that normally converts USB signals into signals for an electronic board. Here I used only the USB connector and left the pins disconnected. In my test, the <strong>USB-C FTDI adapter of the FT232RL type</strong> made the Jetour appear. With the <strong>CP2102</strong>, my PC recognized the adapter, but the car still did not appear. <a href="https://ftdichip.com/products/ft232rl/">FT232RL product information</a>.</p>
+  <ol>
+    <li>Leave the PC’s cable disconnected from the car. I set my adapter’s selector to <strong>5 V</strong> in this test. Check your adapter’s documentation to see what its selector controls.</li>
+    <li>Plug the FTDI into the <strong>USB data port under the armrest</strong>. Leave the TTL pins disconnected.</li>
+    <li>Wait a few seconds and remove the FTDI.</li>
+    <li>Plug the PC’s data cable into <strong>that same USB data port</strong> and check the connection.</li>
+  </ol>
+
+  <h2>Check the ADB connection</h2>
+  <p>Open PowerShell in the <code>platform-tools</code> folder and run:</p>
+  <pre><code>.\adb.exe devices -l</code></pre>
+  <ul>
+    <li><code>device</code> next to the head unit. ADB is ready. My unit reports <code>X50</code> as its Android model.</li>
+    <li><code>unauthorized</code>. The head unit is detected and waiting for authorization. If a USB debugging prompt appears on the car’s screen, approve it for your PC and run the command again.</li>
+    <li>Empty list. Check the data cable, the port, and the USB mode. If Windows sees the head unit but ADB lists nothing, check whether USB debugging is enabled on your version. <a href="https://developer.android.com/tools/adb#Enabling">USB debugging and ADB authorization</a>.</li>
+  </ul>
+</StaticArticle>

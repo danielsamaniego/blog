@@ -3,6 +3,17 @@ import { paths, type Locale } from './i18n';
 export const siteName = 'bitdemondev';
 
 const articles = {
+  dashingAdb: {
+    publishedAt: '2026-12-10',
+    es: {
+      title: 'Cómo conectar un Jetour Dashing por ADB (Android 9)',
+      description: 'Dos formas de conectar la radio a Windows por USB y comprobar que el Jetour aparece en ADB.',
+    },
+    en: {
+      title: 'How to connect a Jetour Dashing over ADB (Android 9)',
+      description: 'Two ways to connect the head unit to Windows over USB and check that the Jetour appears in ADB.',
+    },
+  },
   dashingScreen: {
     publishedAt: '2026-12-10',
     es: {
@@ -12,17 +23,6 @@ const articles = {
     en: {
       title: 'Black screen on my Jetour Dashing',
       description: 'The screen went black and it looked like a software issue. The problem has been resolved.',
-    },
-  },
-  dashingApps: {
-    publishedAt: '2026-12-10',
-    es: {
-      title: 'Cómo instalar apps en la radio del Jetour Dashing',
-      description: 'Cómo revisar si tu radio admite apps y usar las del teléfono con CarPlay o Android Auto.',
-    },
-    en: {
-      title: 'How to install apps on the Jetour Dashing head unit',
-      description: 'How to check whether your head unit supports apps and use phone apps with CarPlay or Android Auto.',
     },
   },
 } as const;

@@ -49,7 +49,7 @@ jobs:
             fi
             sleep 3
           done
-          for route in blog/publicar-un-sitio-estatico en/blog/publishing-a-static-site; do
+          for route in blog/publicar-un-sitio-estatico en/blog/publishing-a-static-site blog/instalar-apps-jetour-dashing en/blog/install-apps-jetour-dashing; do
             status=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "https://bitdemon.dev/$route/?commit=$GITHUB_SHA")
             if [[ "$status" != 404 ]]; then
               echo "La ruta retirada /$route/ respondió con HTTP $status." >&2
