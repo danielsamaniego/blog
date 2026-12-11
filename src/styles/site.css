@@ -78,6 +78,13 @@ a.entry:hover { border-color: #748568; }
 .prose code { font: .89em var(--mono); color: var(--accent); overflow-wrap: anywhere; }
 .prose a:not(.button) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .prose li + li { margin-top: 10px; }
+.prose .article-contents { margin-block: 27px; padding: 17px 21px; border: 1px solid var(--line); border-radius: 6px; }
+.prose .article-contents ol { margin-block: 8px 0; padding-inline-start: 1.35em; }
+.prose .article-contents li + li { margin-top: 3px; }
+.prose h2[id] { scroll-margin-top: 20px; }
+.prose h3 { margin-block: 23px 7px; font-size: 1.14rem; }
+.prose pre { max-width: 100%; overflow-x: auto; padding: 15px; border: 1px solid var(--line); border-radius: 6px; font-size: .83rem; }
+.prose pre code { color: inherit; font-size: inherit; overflow-wrap: normal; }
 
 .site-footer { border-top: 1px solid var(--line); margin-top: 45px; }
 .footer-content { display: flex; justify-content: space-between; align-items: center; gap: 15px; min-height: 80px; color: var(--muted); font: .78rem var(--mono); }
