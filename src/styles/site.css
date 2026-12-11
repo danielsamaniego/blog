@@ -57,9 +57,25 @@ h1, h2, h3, p { margin: 0; }
 .section-heading a:hover, .back-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .entry { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(19px, 3vw, 29px); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 a.entry:hover { border-color: #748568; }
+.blog-entries {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: clamp(14px, 2vw, 22px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.blog-entries .entry { height: 100%; }
+.entry-copy { min-width: 0; overflow-wrap: anywhere; }
+.entry-copy h2, .entry-copy p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 .entry h2, .entry h3 { font-size: clamp(1.16rem, 2.7vw, 1.5rem); letter-spacing: -.025em; line-height: 1.2; }
 .entry p { color: var(--muted); margin-top: 8px; line-height: 1.58; }
-.entry-arrow { color: var(--accent); font: 1.3rem var(--mono); }
+.entry-arrow { flex: none; color: var(--accent); font: 1.3rem var(--mono); }
 .post-date { color: var(--muted); font: .79rem/1.35 var(--mono); white-space: nowrap; }
 .entry .post-date { display: block; margin-bottom: 7px; }
 

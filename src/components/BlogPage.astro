@@ -17,14 +17,18 @@ const copy = text[locale];
     <h1>{copy.blog}<span>.</span></h1>
     <p>{copy.blogDescription}</p>
   </header>
-  {getPosts(locale).map((post) => (
-    <a class="entry" href={post.href}>
-      <div>
-        <PostDate date={post.publishedAt} locale={locale} />
-        <h2>{post.title}</h2>
-        <p>{post.description}</p>
-      </div>
-      <span class="entry-arrow" aria-hidden="true">↗</span>
-    </a>
-  ))}
+  <ul class="blog-entries" role="list">
+    {getPosts(locale).map((post) => (
+      <li>
+        <a class="entry" href={post.href}>
+          <div class="entry-copy">
+            <PostDate date={post.publishedAt} locale={locale} />
+            <h2>{post.title}</h2>
+            <p>{post.description}</p>
+          </div>
+          <span class="entry-arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </Layout>
