@@ -4,7 +4,7 @@ export const siteName = 'bitdemondev';
 
 const articles = {
   dashingAdb: {
-    publishedAt: '2026-12-10',
+    publishedAt: '2026-06-12',
     es: {
       title: 'Cómo conectar un Jetour Dashing por ADB (Android 9)',
       description: 'Dos formas de conectar la radio a Windows por USB y comprobar que el Jetour aparece en ADB.',
