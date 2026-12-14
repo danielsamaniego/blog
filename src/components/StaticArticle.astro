@@ -25,5 +25,14 @@ const copy = text[locale];
     {Astro.slots.has('default') && <div class="prose">
       <slot />
     </div>}
+    <footer class="article-author">Danny S</footer>
   </article>
 </Layout>
+
+<style>
+  .article-author {
+    margin-top: 28px;
+    color: var(--muted);
+    font: .9rem/1.5 var(--mono);
+  }
+</style>
