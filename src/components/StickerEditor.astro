@@ -1,0 +1,145 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { paths, type Locale } from '../data/i18n';
+import '../styles/stickers.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = (es: string, en: string) => locale === 'es' ? es : en;
+const title = t('Stickers para WhatsApp', 'Stickers for WhatsApp');
+const description = t('Convierte tus imágenes en stickers gratis. Personalízalos y descárgalos en formato WebP.', 'Turn your images into stickers for free. Customize them and download them as WebP files.');
+---
+<Layout {locale} page="stickers" {title} {description}>
+  <div class="sticker-tool">
+    <header class="sticker-heading">
+      <div class="sticker-topline">
+        <a href={paths[locale].tools}><span aria-hidden="true">←</span> Fast Tools</a>
+        <span class="sticker-free"><span aria-hidden="true"></span>{t('Gratis · Sin registro', 'Free · No sign-up')}</span>
+      </div>
+      <h1>{t('Stickers para', 'Stickers for')} <span>WhatsApp</span></h1>
+      <p>{description}</p>
+    </header>
+
+    <noscript>{t('Activa JavaScript para usar el editor.', 'Enable JavaScript to use the editor.')}</noscript>
+    <div class="sticker-editor" id="sticker-drop">
+      <div class="sticker-command-bar">
+        <div class="sticker-file">
+          <label class="sticker-open">
+            <input id="sticker-file" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="sticker-file-formats" />
+            <span class="sticker-icon sticker-icon-folder" aria-hidden="true"></span>
+            <span>{t('Abrir imagen', 'Open image')}</span>
+          </label>
+          <div class="sticker-file-details">
+            <span id="sticker-source">{t('Imagen de ejemplo', 'Sample image')}</span>
+            <small id="sticker-file-formats">PNG, JPG, WebP · 16 MB {t('máx.', 'max.')}</small>
+            <p class="sticker-status" id="sticker-file-status" role="status"></p>
+          </div>
+        </div>
+        <div class="sticker-history">
+          <button class="sticker-command" id="sticker-undo-background" type="button" title={t('Deshacer el último retoque de fondo', 'Undo the last background edit')} disabled>
+            <span class="sticker-icon" aria-hidden="true">↶</span> {t('Deshacer', 'Undo')}
+          </button>
+          <button class="sticker-command" id="sticker-reset" type="button" title={t('Volver a la imagen de ejemplo', 'Return to the sample image')} disabled>{t('Restablecer', 'Reset')}</button>
+        </div>
+      </div>
+
+      <div class="sticker-workspace">
+        <section class="sticker-tools" aria-labelledby="sticker-tools-title">
+          <h2 id="sticker-tools-title">{t('Herramientas', 'Tools')}</h2>
+          <div class="sticker-tool-list">
+            <button class="sticker-background-tool" id="sticker-wand" type="button" aria-pressed="false" aria-controls="sticker-background-settings" disabled>
+              <span class="sticker-icon sticker-icon-wand" aria-hidden="true">✦</span>
+              <span>{t('Varita mágica', 'Magic wand')}</span>
+            </button>
+            <button class="sticker-background-tool" id="sticker-erase" type="button" aria-pressed="false" aria-controls="sticker-background-settings" disabled>
+              <span class="sticker-icon sticker-icon-erase" aria-hidden="true"></span>
+              <span>{t('Borrar', 'Erase')}</span>
+            </button>
+            <button class="sticker-background-tool" id="sticker-restore" type="button" aria-pressed="false" aria-controls="sticker-background-settings" disabled>
+              <span class="sticker-icon sticker-icon-brush" aria-hidden="true"></span>
+              <span>{t('Recuperar', 'Restore')}</span>
+            </button>
+            <button class="sticker-background-tool sticker-rotate" id="sticker-rotate" type="button" disabled>
+              <span class="sticker-icon" aria-hidden="true">↻</span>
+              <span>{t('Girar 90°', 'Rotate 90°')}</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="sticker-preview" aria-labelledby="sticker-preview-title">
+          <div class="sticker-preview-heading">
+            <h2 id="sticker-preview-title">{t('Lienzo', 'Canvas')}</h2>
+            <span>512 × 512 px</span>
+          </div>
+          <div class="sticker-background-settings" id="sticker-background-settings">
+            <p id="sticker-background-help">{t('Arrastra una imagen al lienzo o elige una herramienta.', 'Drop an image on the canvas or pick a tool.')}</p>
+            <span class="sticker-sr-only" id="sticker-keyboard-help">{t('Con el teclado, usa las flechas y pulsa Intro para aplicar la herramienta.', 'With a keyboard, use the arrows and press Enter to apply the tool.')}</span>
+            <div class="sticker-background-slider" id="sticker-tolerance-control" hidden>
+              <label for="sticker-tolerance">{t('Tolerancia de color', 'Color tolerance')}</label>
+              <output id="sticker-tolerance-value" for="sticker-tolerance">16%</output>
+              <input id="sticker-tolerance" type="range" min="0" max="100" value="16" />
+            </div>
+            <div class="sticker-background-slider" id="sticker-brush-control" hidden>
+              <label for="sticker-brush-size">{t('Tamaño del pincel', 'Brush size')}</label>
+              <output id="sticker-brush-value" for="sticker-brush-size">36 px</output>
+              <input id="sticker-brush-size" type="range" min="6" max="120" value="36" />
+            </div>
+          </div>
+          <div class="sticker-stage">
+            <div class="sticker-art">
+              <span class="sticker-corner" aria-hidden="true"></span><span class="sticker-corner" aria-hidden="true"></span>
+              <span class="sticker-corner" aria-hidden="true"></span><span class="sticker-corner" aria-hidden="true"></span>
+              <img id="sticker-sample" src="/bitdemon.png" width="224" height="224" alt={t('Personaje pixelado de Bitdemon', 'Bitdemon pixel art character')} />
+              <canvas id="sticker-canvas" width="512" height="512" role="img" aria-label={t('Previsualización del sticker', 'Sticker preview')} hidden></canvas>
+              <span class="sticker-background-cursor" id="sticker-background-cursor" aria-hidden="true" hidden></span>
+            </div>
+            <p class="sticker-background-status" id="sticker-background-status" role="status"></p>
+            <p class="sticker-drop-hint" aria-hidden="true">{t('Suelta la imagen aquí', 'Drop your image here')}</p>
+          </div>
+        </section>
+
+        <form id="sticker-form" class="sticker-controls" aria-labelledby="sticker-controls-title">
+          <h2 id="sticker-controls-title">{t('Ajustes del sticker', 'Sticker settings')}</h2>
+          <div class="sticker-properties">
+            <div class="sticker-property">
+              <label for="sticker-text">{t('Texto', 'Text')} <span>{t('Opcional', 'Optional')}</span></label>
+              <input class="sticker-text" id="sticker-text" type="text" maxlength="48" placeholder={t('Escribe algo…', 'Write something…')} autocomplete="off" />
+            </div>
+            <div class="sticker-property">
+              <label for="sticker-scale">{t('Tamaño de imagen', 'Image size')}</label>
+              <output id="sticker-scale-value" for="sticker-scale">100%</output>
+              <input id="sticker-scale" type="range" min="40" max="120" value="100" />
+            </div>
+            <label class="sticker-outline"><input id="sticker-outline" type="checkbox" checked /><span>{t('Borde blanco', 'White outline')}</span></label>
+          </div>
+
+          <div class="sticker-export">
+            <div class="sticker-export-specs"><span>WebP</span><span>≤ 100 KB</span></div>
+            <label class="sticker-consent">
+              <input id="sticker-consent" type="checkbox" required />
+              <span>{t('Acepto que Bitdemon guarde una copia privada del sticker.', 'I agree that Bitdemon can keep a private copy of the sticker.')}</span>
+            </label>
+            <button class="sticker-download" type="submit" id="sticker-download" disabled>
+              <span class="sticker-icon" aria-hidden="true">↓</span> {t('Descargar sticker', 'Download sticker')}
+            </button>
+            <p class="sticker-status" id="sticker-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="sticker-details">
+      <details>
+        <summary>{t('¿Cómo lo uso en WhatsApp?', 'How do I use it in WhatsApp?')}</summary>
+        <p>{t('Descarga el archivo WebP. Desde el creador de stickers de WhatsApp, selecciona la imagen descargada si tu versión la admite. También puedes importarla con una app de stickers compatible con WebP.', 'Download the WebP file. In the WhatsApp sticker maker, select the downloaded image if your version supports it. You can also import it using a sticker app that supports WebP.')}</p>
+      </details>
+      <details>
+        <summary>{t('¿Qué se guarda?', 'What gets saved?')}</summary>
+        <p>{t('La foto original se edita en tu navegador. Al pulsar descargar, el servidor optimiza el sticker y guarda el WebP final en un archivo al que solo tiene acceso el administrador de Bitdemon.', 'Your original photo is edited in your browser. When you download, the server optimizes the sticker and saves the final WebP in an archive only the Bitdemon administrator can access.')}</p>
+      </details>
+    </div>
+  </div>
+</Layout>
+<script>
+  import '../stickers';
+</script>

@@ -64,6 +64,7 @@ const converters = [
       {(['tools', ...toolPages] as const).map(key => (
         <a href={paths[locale][key]} aria-current={key === tool ? 'page' : undefined}>{labels[key]}</a>
       ))}
+      <a href={paths[locale].stickers}>{t('Stickers de WhatsApp', 'WhatsApp stickers')}</a>
     </nav>
     <noscript>{t('Activa JavaScript para usar las herramientas.', 'Enable JavaScript to use these tools.')}</noscript>
     {tool === 'tools' && <section data-tool="epoch">
