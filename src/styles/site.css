@@ -114,6 +114,11 @@ a.entry:hover { border-color: #748568; }
   .home-section { margin-bottom: 38px; }
 }
 
+@media (max-width: 540px) {
+  .header-content { flex-direction: column; align-items: start; gap: 6px; padding-block: 14px 6px; }
+  .header-content nav { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+}
+
 @media (max-width: 380px) {
   .header-content { gap: 8px; }
   .header-content nav { gap: 8px; }

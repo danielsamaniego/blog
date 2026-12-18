@@ -1,6 +1,7 @@
 {
   "dependencies": {
-    "astro": "7.5.0"
+    "astro": "7.5.0",
+    "jsonc-parser": "^3.3.1"
   },
   "name": "bitdemon",
   "type": "module",

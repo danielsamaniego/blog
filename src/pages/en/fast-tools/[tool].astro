@@ -1,0 +1,10 @@
+---
+import FastTools from '../../../components/FastTools.astro';
+import { toolPages } from '../../../data/tools';
+
+export function getStaticPaths() {
+  return toolPages.map(tool => ({ params: { tool }, props: { tool } }));
+}
+---
+
+<FastTools locale="en" tool={Astro.props.tool} />

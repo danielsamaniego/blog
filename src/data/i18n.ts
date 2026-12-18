@@ -5,6 +5,11 @@ export const paths = {
   es: {
     home: '/',
     blog: '/blog/',
+    tools: '/fast-tools/',
+    json: '/fast-tools/json/',
+    base64: '/fast-tools/base64/',
+    url: '/fast-tools/url/',
+    text: '/fast-tools/text/',
     dashingScreen: '/blog/jetour-dashing-pantalla-negra/',
     dashingAdb: '/blog/jetour-dashing-adb/',
     about: '/sobre-mi/',
@@ -13,6 +18,11 @@ export const paths = {
   en: {
     home: '/en/',
     blog: '/en/blog/',
+    tools: '/en/fast-tools/',
+    json: '/en/fast-tools/json/',
+    base64: '/en/fast-tools/base64/',
+    url: '/en/fast-tools/url/',
+    text: '/en/fast-tools/text/',
     dashingScreen: '/en/blog/jetour-dashing-black-screen/',
     dashingAdb: '/en/blog/jetour-dashing-adb/',
     about: '/en/about/',

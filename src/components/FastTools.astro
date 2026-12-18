@@ -1,0 +1,174 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { paths, type Locale } from '../data/i18n';
+import { toolPages, type Tool } from '../data/tools';
+import '../styles/tools.css';
+
+interface Props { locale: Locale; tool?: Tool }
+const { locale, tool = 'tools' } = Astro.props;
+const t = (es: string, en: string) => locale === 'es' ? es : en;
+const labels = { tools: 'Unix Epoch', json: 'JSON', base64: 'Base64', url: 'URL', text: t('Texto', 'Text') };
+const metadata = {
+  tools: {
+    title: t('Fast Tools · Conversor Unix Epoch', 'Fast Tools · Unix Epoch converter'),
+    description: t('Convierte timestamps Unix en segundos o milisegundos a fechas locales y UTC. Explora también las herramientas de JSON, Base64, URL y texto.', 'Convert Unix timestamps in seconds or milliseconds to local time and UTC. Explore JSON, Base64, URL and text tools.'),
+  },
+  json: {
+    title: t('Formateador y validador JSON', 'JSON formatter and validator'),
+    description: t('Formatea, minifica y valida JSON. Encuentra errores por línea y columna, explora el árbol y convierte texto con JSON.stringify y JSON.parse.', 'Format, minify and validate JSON. Locate errors by line and column, explore the tree and convert text with JSON.stringify and JSON.parse.'),
+  },
+  base64: {
+    title: t('Codificador y decodificador Base64', 'Base64 encoder and decoder'),
+    description: t('Codifica texto UTF-8 y archivos en Base64 o Base64URL. Decodifica cadenas y descarga el resultado en el navegador.', 'Encode UTF-8 text and files as Base64 or Base64URL. Decode strings and download the result in your browser.'),
+  },
+  url: {
+    title: t('Inspector y codificador de URL', 'URL inspector and encoder'),
+    description: t('Inspecciona y edita parámetros de una URL. Codifica y decodifica componentes con espacios y caracteres especiales.', 'Inspect and edit URL parameters. Encode and decode components with spaces and special characters.'),
+  },
+  text: {
+    title: t('Limpiador de texto y espacios', 'Text cleaner and whitespace remover'),
+    description: t('Quita espacios extra, tabulaciones, líneas vacías o repetidas. Convierte texto a mayúsculas o minúsculas en tu navegador.', 'Remove extra spaces, tabs, blank lines or duplicate lines. Convert text to uppercase or lowercase in your browser.'),
+  },
+};
+const { title, description } = metadata[tool];
+const copy = t('Copiar', 'Copy');
+const seconds = t('Segundos', 'Seconds');
+const millis = t('Milisegundos', 'Milliseconds');
+const encode = t('Codificar', 'Encode');
+const decode = t('Decodificar', 'Decode');
+const converters = [
+  { id: 'json', title: t('Formatear y validar JSON', 'Format and validate JSON'), sample: '{"site":"Bitdemon","tools":["JSON","Base64"],"active":true}' },
+  { id: 'base64', title: metadata.base64.title, sample: 'Hola, Bitdemon 👋' },
+  { id: 'text', title: metadata.text.title, sample: '  Fast    Tools   \n\nBitdemon\nBitdemon' },
+  { id: 'url', title: metadata.url.title, sample: 'https://bitdemon.dev/blog/?q=Unix+Epoch&lang=es' },
+];
+---
+<Layout locale={locale} page={tool} title={title} description={description}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    url: new URL(paths[locale][tool], Astro.site).href,
+    inLanguage: locale,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+  })} />
+  <div class="tools">
+    <div class="tools-heading">
+      <h1>Fast Tools<span>.</span></h1>
+      <p>{t('Todo se procesa en tu navegador.', 'Everything runs in your browser.')}</p>
+    </div>
+    <nav aria-label="Fast Tools">
+      {(['tools', ...toolPages] as const).map(key => (
+        <a href={paths[locale][key]} aria-current={key === tool ? 'page' : undefined}>{labels[key]}</a>
+      ))}
+    </nav>
+    <noscript>{t('Activa JavaScript para usar las herramientas.', 'Enable JavaScript to use these tools.')}</noscript>
+    {tool === 'tools' && <section data-tool="epoch">
+      <div class="clock">
+        <div>
+          <h2>{t('Tiempo Unix actual', 'Current Unix time')}</h2>
+          <div class="row"><span id="now"></span><button data-copy="now">{copy}</button></div>
+          <span id="utc"></span>
+        </div>
+        <img src="/bitdemon.png" alt="" width="112" height="112" />
+      </div>
+      <div class="row between">
+        <h2>{t('Conversor Unix', 'Unix converter')}</h2>
+        <button id="reset-time">{t('Usar hora actual', 'Use current time')}</button>
+      </div>
+      <div class="columns">
+        <div>
+          <div class="row between">
+            <label for="timestamp">Unix timestamp</label>
+            <select id="unit" aria-label={t('Unidad', 'Unit')}>
+              <option value="auto">Auto</option>
+              <option value="s">{seconds}</option>
+              <option value="ms">{millis}</option>
+            </select>
+          </div>
+          <input type="text" id="timestamp" autocomplete="off" spellcheck="false" />
+        </div>
+        <div>
+          <div class="row between">
+            <label for="date">{t('Fecha y hora', 'Date and time')}</label>
+            <select id="zone" aria-label={t('Zona horaria', 'Time zone')}>
+              <option value="local">Local</option>
+              <option value="utc">UTC</option>
+            </select>
+          </div>
+          <input type="datetime-local" step="0.001" id="date" />
+        </div>
+      </div>
+      <p role="status" id="epoch-status"></p>
+      <dl>
+        {[[seconds,'seconds'],[millis,'millis'],['ISO 8601 · UTC','iso'],[t('Hora local','Local time'),'local']].map(([label,id]) =>
+          <div><dt>{label}</dt><dd id={id}></dd><button data-copy={id} aria-label={copy + ' ' + label}>{copy}</button></div>
+        )}
+      </dl>
+    </section>}
+    {converters.filter(item => item.id === tool).map(({ id, title, sample }) => (
+      <section data-tool={id}>
+        <h2>{title}</h2>
+        <div class="row options">
+          <select class="mode" aria-label={t('Operación','Operation')}>
+            {id === 'json' ? <>
+              <option value="format">{t('Formatear','Format')}</option>
+              <option value="minify">{t('Minificar','Minify')}</option>
+              <option value="tree">{t('Árbol','Tree')}</option>
+              <option value="stringify">JSON.stringify · {t('Escapar texto','Escape text')}</option>
+              <option value="parse">JSON.parse · {t('Desescapar','Unescape')}</option>
+            </> : id === 'text' ? <>
+              <option value="spaces">{t('Quitar espacios extra','Remove extra spaces')}</option>
+              <option value="trim">{t('Recortar cada línea','Trim each line')}</option>
+              <option value="single">{t('Unir en una línea','Join into one line')}</option>
+              <option value="blank">{t('Eliminar líneas vacías','Remove blank lines')}</option>
+              <option value="unique">{t('Eliminar líneas repetidas','Remove duplicate lines')}</option>
+              <option value="upper">{t('Mayúsculas','Uppercase')}</option>
+              <option value="lower">{t('Minúsculas','Lowercase')}</option>
+            </> : <>
+              {id === 'url' && <option value="inspect">{t('Inspeccionar URL','Inspect URL')}</option>}
+              <option value="encode">{encode}{id === 'url' && t(' componente',' component')}</option>
+              <option value="decode">{decode}{id === 'url' && t(' componente',' component')}</option>
+            </>}
+          </select>
+          {id === 'json' && <select class="indent" aria-label={t('Sangría','Indentation')}>
+            <option value="2">2 {t('espacios','spaces')}</option>
+            <option value="4">4 {t('espacios','spaces')}</option>
+            <option value="tab">Tab</option>
+          </select>}
+          {id === 'base64' && <>
+            <label><input type="checkbox" /> Base64URL</label>
+            <button class="upload">{t('Abrir archivo','Open file')}</button>
+            <input type="file" hidden />
+          </>}
+          <button class="sample" data-sample={sample}>{t('Ejemplo','Example')}</button>
+          {(id === 'json' || id === 'text') && <button class="reuse">{t('Usar resultado','Use result')}</button>}
+          <button class="clear">{t('Limpiar','Clear')}</button>
+        </div>
+        <div class="columns">
+          <div>
+            <div class="row"><label for={id + '-input'}>{t('Entrada','Input')}</label></div>
+            <textarea id={id + '-input'} spellcheck="false" placeholder={sample}></textarea>
+          </div>
+          <div>
+            <div class="row between">
+              <span id={id + '-label'}>{t('Resultado','Result')}</span>
+              {id === 'base64' && <button class="download" hidden>{t('Descargar','Download')}</button>}
+              <button data-copy={id + '-output'}>{copy}</button>
+            </div>
+            <textarea readonly id={id + '-output'} aria-labelledby={id + '-label'}></textarea>
+            <div class="explorer" hidden></div>
+          </div>
+        </div>
+        <p role="status"></p>
+      </section>
+    ))}
+    <p id="feedback" role="status"></p>
+  </div>
+</Layout>
+<script>
+  import '../tools';
+</script>
