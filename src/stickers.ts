@@ -13,7 +13,6 @@ const caption = document.querySelector<HTMLInputElement>('#sticker-text')!;
 const scale = document.querySelector<HTMLInputElement>('#sticker-scale')!;
 const scaleValue = document.querySelector<HTMLOutputElement>('#sticker-scale-value')!;
 const outline = document.querySelector<HTMLInputElement>('#sticker-outline')!;
-const consent = document.querySelector<HTMLInputElement>('#sticker-consent')!;
 const rotate = document.querySelector<HTMLButtonElement>('#sticker-rotate')!;
 const reset = document.querySelector<HTMLButtonElement>('#sticker-reset')!;
 const download = document.querySelector<HTMLButtonElement>('#sticker-download')!;
@@ -59,8 +58,7 @@ let source: HTMLImageElement | undefined;
 let turns = 0;
 let loadId = 0;
 let loading = true;
-let saving = false;
-let pending: { id: string; image: Blob } | undefined;
+let exporting = false;
 let backgroundTool: BackgroundTool | null = null;
 let cursor = new DOMPoint(size / 2, size / 2);
 let sourceCoordinates: DOMMatrix;
@@ -83,10 +81,10 @@ function showSource(name: string) {
 }
 
 function updateControls() {
-  for (const control of [fileInput, caption, scale, outline, consent, reset]) {
-    control.disabled = saving;
+  for (const control of [fileInput, caption, scale, outline, reset]) {
+    control.disabled = exporting;
   }
-  const ready = !saving && !loading && !!source;
+  const ready = !exporting && !loading && !!source;
   download.disabled = rotate.disabled = tolerance.disabled = brushSize.disabled = !ready;
   for (const button of Object.values(backgroundTools)) button.disabled = !ready;
   undoBackground.disabled = !ready || !background?.hasEdits;
@@ -268,7 +266,7 @@ function showSample() {
 }
 
 async function loadImage(file: File) {
-  if (saving) return;
+  if (exporting) return;
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 16 * 1024 * 1024) {
     announceFile(t('Elige un archivo PNG, JPG o WebP de hasta 16 MB.', 'Choose a PNG, JPG, or WebP file up to 16 MB.'), true);
     return;
@@ -303,17 +301,12 @@ async function loadImage(file: File) {
 }
 
 function updateSticker() {
-  pending = undefined;
   announce();
   render();
 }
 
-async function renderStickerFile() {
-  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
-  if (!blob || blob.type !== 'image/png') {
-    throw new Error(t('No se pudo crear el sticker.', 'The sticker could not be created.'));
-  }
-  return blob;
+function renderStickerFile() {
+  return new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
 }
 
 async function isDownloadableSticker(blob: Blob) {
@@ -377,7 +370,7 @@ fileInput.addEventListener('change', () => {
 dropArea.addEventListener('dragover', event => {
   if (!event.dataTransfer?.types.includes('Files')) return;
   event.preventDefault();
-  if (!saving) dropArea.classList.add('dragging');
+  if (!exporting) dropArea.classList.add('dragging');
 });
 dropArea.addEventListener('dragleave', event => {
   if (!(event.relatedTarget instanceof Node) || !dropArea.contains(event.relatedTarget)) dropArea.classList.remove('dragging');
@@ -516,7 +509,6 @@ onBackgroundAction(reset, () => {
   setBackgroundTool(null);
   source = undefined;
   clearCutout();
-  pending = undefined;
   announce();
   announceFile();
   showSample();
@@ -524,22 +516,22 @@ onBackgroundAction(reset, () => {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  if (saving || loading || !source || !consent.checked) return;
+  if (exporting || loading || !source) return;
   finishBrush();
-  saving = true;
+  exporting = true;
   updateControls();
   announce(t('Optimizando sticker…', 'Optimizing sticker…'));
   try {
-    try {
-      pending ??= { image: await renderStickerFile(), id: crypto.randomUUID() };
-    } catch (error) {
-      announce(error instanceof Error ? error.message : t('No se pudo crear el sticker.', 'The sticker could not be created.'), true);
+    const image = await renderStickerFile();
+    if (!image || image.type !== 'image/png') {
+      announce(t('No se pudo crear el sticker.', 'The sticker could not be created.'), true);
       return;
     }
-    const response = await fetch('/sticker-api/save.php', {
+    const response = await fetch('/sticker-api/encode.php', {
       method: 'POST',
-      headers: { 'Content-Type': pending.image.type, 'X-Sticker-Id': pending.id },
-      body: pending.image,
+      credentials: 'omit',
+      headers: { 'Content-Type': image.type },
+      body: image,
       signal: AbortSignal.timeout(12_000),
     });
     if (!response.ok && response.status !== 422) throw new Error();
@@ -549,12 +541,11 @@ form.addEventListener('submit', async event => {
       return;
     }
     saveDownload(sticker);
-    pending = undefined;
-    announce(t('Sticker guardado. Tu descarga ha comenzado.', 'Sticker saved. Your download has started.'));
+    announce(t('Tu descarga ha comenzado.', 'Your download has started.'));
   } catch {
-    announce(t('No se pudo guardar el sticker. Inténtalo de nuevo en un momento.', 'The sticker could not be saved. Try again in a moment.'), true);
+    announce(t('No se pudo descargar el sticker. Inténtalo de nuevo en un momento.', 'The sticker could not be downloaded. Try again in a moment.'), true);
   } finally {
-    saving = false;
+    exporting = false;
     updateControls();
   }
 });

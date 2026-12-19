@@ -115,10 +115,6 @@ const description = t('Convierte tus imágenes en stickers gratis. Personalízal
 
           <div class="sticker-export">
             <div class="sticker-export-specs"><span>WebP</span><span>≤ 100 KB</span></div>
-            <label class="sticker-consent">
-              <input id="sticker-consent" type="checkbox" required />
-              <span>{t('Acepto que Bitdemon guarde una copia privada del sticker.', 'I agree that Bitdemon can keep a private copy of the sticker.')}</span>
-            </label>
             <button class="sticker-download" type="submit" id="sticker-download" disabled>
               <span class="sticker-icon" aria-hidden="true">↓</span> {t('Descargar sticker', 'Download sticker')}
             </button>
@@ -134,8 +130,8 @@ const description = t('Convierte tus imágenes en stickers gratis. Personalízal
         <p>{t('Descarga el archivo WebP. Desde el creador de stickers de WhatsApp, selecciona la imagen descargada si tu versión la admite. También puedes importarla con una app de stickers compatible con WebP.', 'Download the WebP file. In the WhatsApp sticker maker, select the downloaded image if your version supports it. You can also import it using a sticker app that supports WebP.')}</p>
       </details>
       <details>
-        <summary>{t('¿Qué se guarda?', 'What gets saved?')}</summary>
-        <p>{t('La foto original se edita en tu navegador. Al pulsar descargar, el servidor optimiza el sticker y guarda el WebP final en un archivo al que solo tiene acceso el administrador de Bitdemon.', 'Your original photo is edited in your browser. When you download, the server optimizes the sticker and saves the final WebP in an archive only the Bitdemon administrator can access.')}</p>
+        <summary>{t('¿Cómo se procesa mi imagen?', 'How is my image processed?')}</summary>
+        <p>{t('Tu foto se edita en el navegador. Al descargar, el servidor convierte la composición final a WebP en memoria y la devuelve a tu dispositivo.', 'Your photo is edited in the browser. When you download, the server converts the finished image to WebP in memory and returns it to your device.')}</p>
       </details>
     </div>
   </div>

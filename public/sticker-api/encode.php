@@ -1,10 +1,24 @@
 <?php
 
 declare(strict_types=1);
-require __DIR__ . '/vault.php';
 
+ini_set('display_errors', '0');
+header('Cache-Control: no-store, private');
+header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow');
+header('Referrer-Policy: no-referrer');
+
+const STICKER_BYTES = 100_000;
+const STICKER_SIDE = 512;
 const STICKER_MARGIN = 8;
 const RENDERED_STICKER_BYTES = 2 * 1024 * 1024;
+
+function stopRequest(int $status, string $message): never
+{
+    http_response_code($status);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit($message);
+}
 
 function transparentCanvas(int $side): GdImage
 {
@@ -75,17 +89,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     stopRequest(405, 'Método no permitido.');
 }
 
-$id = $_SERVER['HTTP_X_STICKER_ID'] ?? '';
+$localPreview = PHP_SAPI === 'cli-server' && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+if (!$localPreview && (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off')) {
+    stopRequest(403, 'HTTPS obligatorio.');
+}
+
 $type = match ($_SERVER['CONTENT_TYPE'] ?? '') {
     'image/png' => IMAGETYPE_PNG,
     'image/webp' => IMAGETYPE_WEBP,
     default => null,
 };
-if (!validStickerId($id) || $type === null) {
+if ($type === null) {
     stopRequest(400, 'Solicitud de sticker no válida.');
 }
 
-[$vault] = privateVault();
 if (!function_exists('gd_info') || empty(gd_info()['WebP Support'])) {
     stopRequest(503, 'El procesamiento de imágenes no está disponible.');
 }
@@ -113,23 +130,7 @@ if ($encoded === null) {
     stopRequest(422, 'No se pudo comprimir el sticker.');
 }
 
-try {
-    $db = openArchive($vault);
-    $save = $db->prepare('INSERT INTO stickers (id, created_at, image) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING');
-    $save->bindValue(1, $id, PDO::PARAM_STR);
-    $save->bindValue(2, time(), PDO::PARAM_INT);
-    $save->bindValue(3, $encoded, PDO::PARAM_LOB);
-    $save->execute();
-    if ($save->rowCount() === 0) {
-        $check = $db->prepare('SELECT image FROM stickers WHERE id = ?');
-        $check->execute([$id]);
-        if ($check->fetchColumn() !== $encoded) {
-            stopRequest(409, 'El identificador ya está en uso.');
-        }
-    }
-} catch (Throwable $error) {
-    error_log('Bitdemon stickers: ' . $error->getMessage());
-    stopRequest(503, 'No se pudo guardar el sticker.');
-}
-
-sendSticker($encoded, 'sticker-bitdemon.webp');
+header('Content-Type: image/webp');
+header('Content-Length: ' . strlen($encoded));
+header('Content-Disposition: attachment; filename="sticker-bitdemon.webp"');
+echo $encoded;

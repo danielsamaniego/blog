@@ -15,6 +15,12 @@ RETIRED_ARTICLES = (
     'blog/instalar-apps-jetour-dashing',
     'en/blog/install-apps-jetour-dashing',
 )
+RETIRED_STICKER_FILES = (
+    'sticker-api/save.php',
+    'sticker-api/archive.php',
+    'sticker-api/archive.css',
+    'sticker-api/vault.php',
+)
 
 
 def transfer(credential, remote_path, *arguments, capture=False):
@@ -30,6 +36,19 @@ def transfer(credential, remote_path, *arguments, capture=False):
         input=credential,
         stdout=subprocess.PIPE if capture else None,
         check=True,
+    ).stdout
+
+
+def sticker_status(path, revision, *arguments):
+    return subprocess.run(
+        [
+            'curl', '--disable', '--silent', '--show-error', '--max-time', '15',
+            '--output', os.devnull, '--write-out', '%{http_code}', *arguments,
+            f'https://bitdemon.dev/{path}?commit={revision}',
+        ],
+        capture_output=True,
+        check=True,
+        text=True,
     ).stdout
 
 
@@ -68,6 +87,23 @@ def deploy():
 
     for path in files:
         upload(path)
+
+    transfer(
+        credential, 'index.html', '--head', '--output', os.devnull,
+        *(argument for path in RETIRED_STICKER_FILES for argument in ('--quote', f'*DELE {path}')),
+    )
+    revision = quote(release.read_text().strip(), safe='')
+    for path in RETIRED_STICKER_FILES:
+        status = sticker_status(path, revision)
+        if status != '404':
+            raise SystemExit(f'La ruta retirada /{path} respondió con HTTP {status}.')
+
+    status = sticker_status(
+        'sticker-api/encode.php', revision, '--header', 'Content-Type: image/png', '--data-binary', '',
+    )
+    if status != '400':
+        raise SystemExit(f'El conversor de stickers respondió con HTTP {status} al comprobarlo.')
+    print('Verificados el conversor de stickers y las rutas retiradas', flush=True)
 
     for article in RETIRED_ARTICLES:
         # El prefijo * permite repetir la publicación cuando la ruta ya no existe.
